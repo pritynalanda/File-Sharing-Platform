@@ -1,0 +1,2069 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+<meta charset="UTF-8">
+
+<meta
+    name="viewport"
+    content="width=device-width, initial-scale=1.0"
+>
+
+<title>
+    Event-Driven File Sharing Platform
+</title>
+
+<style>
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+
+    margin: 0;
+
+    padding: 25px;
+
+    font-family: Arial, sans-serif;
+
+    background: #f3f4f6;
+
+}
+
+.container {
+
+    max-width: 1000px;
+
+    margin: auto;
+
+}
+
+h1 {
+
+    text-align: center;
+
+}
+
+.box {
+
+    background: white;
+
+    padding: 20px;
+
+    margin-bottom: 20px;
+
+    border-radius: 10px;
+
+    border: 1px solid #ddd;
+
+}
+
+input,
+select {
+
+    width: 100%;
+
+    padding: 10px;
+
+    margin: 7px 0;
+
+}
+
+button {
+
+    padding: 10px 16px;
+
+    margin: 5px 5px 5px 0;
+
+    cursor: pointer;
+
+    border: 1px solid #aaa;
+
+    border-radius: 5px;
+
+}
+
+button:hover {
+
+    background: #eee;
+
+}
+
+progress {
+
+    width: 100%;
+
+    height: 25px;
+
+}
+
+.success {
+
+    color: green;
+
+    font-weight: bold;
+
+}
+
+.error {
+
+    color: red;
+
+    font-weight: bold;
+
+}
+
+.file-item {
+
+    border: 1px solid #ccc;
+
+    padding: 15px;
+
+    margin: 10px 0;
+
+    border-radius: 8px;
+
+    background: #fafafa;
+
+}
+
+.file-name {
+
+    font-size: 18px;
+
+    font-weight: bold;
+
+}
+
+.small {
+
+    font-size: 13px;
+
+    color: #666;
+
+    margin-top: 5px;
+
+}
+
+.status-grid {
+
+    display: grid;
+
+    grid-template-columns:
+        repeat(
+            auto-fit,
+            minmax(180px, 1fr)
+        );
+
+    gap: 10px;
+
+}
+
+.status-card {
+
+    border: 1px solid #ccc;
+
+    padding: 15px;
+
+    border-radius: 8px;
+
+    background: #fafafa;
+
+}
+
+.status-value {
+
+    font-size: 20px;
+
+    font-weight: bold;
+
+}
+
+.online {
+
+    color: green;
+
+    font-weight: bold;
+
+}
+
+.event-box {
+
+    max-height: 200px;
+
+    overflow-y: auto;
+
+    border: 1px solid #ddd;
+
+    padding: 10px;
+
+}
+
+.event {
+
+    padding: 7px;
+
+    border-bottom: 1px solid #eee;
+
+}
+
+</style>
+
+</head>
+
+
+<body>
+
+<div class="container">
+
+
+<h1>
+    Event-Driven File Sharing Platform
+</h1>
+
+
+<!-- ================================================= -->
+<!-- REGISTER -->
+<!-- ================================================= -->
+
+<div class="box">
+
+<h2>Register</h2>
+
+<input
+    type="text"
+    id="registerUsername"
+    placeholder="Username"
+>
+
+<input
+    type="password"
+    id="registerPassword"
+    placeholder="Password"
+>
+
+<button onclick="registerUser()">
+    Register
+</button>
+
+<p id="registerMessage"></p>
+
+</div>
+
+
+<!-- ================================================= -->
+<!-- LOGIN -->
+<!-- ================================================= -->
+
+<div class="box">
+
+<h2>Login</h2>
+
+<input
+    type="text"
+    id="loginUsername"
+    placeholder="Username"
+>
+
+<input
+    type="password"
+    id="loginPassword"
+    placeholder="Password"
+>
+
+<button onclick="loginUser()">
+    Login
+</button>
+
+<p id="loginMessage"></p>
+
+</div>
+
+
+<!-- ================================================= -->
+<!-- MAIN -->
+<!-- ================================================= -->
+
+<div
+    class="box"
+    id="mainSection"
+    style="display:none"
+>
+
+<h2>
+    Welcome,
+    <span id="currentUser"></span>
+</h2>
+
+<button onclick="logout()">
+    Logout
+</button>
+
+
+<!-- ================================================= -->
+<!-- LARGE FILE -->
+<!-- ================================================= -->
+
+<hr>
+
+<h2>
+    Large File Upload
+</h2>
+
+<input
+    type="file"
+    id="fileInput"
+>
+
+<button onclick="uploadLargeFile()">
+    Upload / Resume
+</button>
+
+<progress
+    id="progressBar"
+    value="0"
+    max="100"
+></progress>
+
+<p id="uploadStatus">
+    Select a file.
+</p>
+
+
+<!-- ================================================= -->
+<!-- FILES -->
+<!-- ================================================= -->
+
+<hr>
+
+<h2>
+    My Files & Shared Files
+</h2>
+
+<button onclick="loadMyFiles()">
+    Refresh Files
+</button>
+
+<div id="myFiles">
+
+    No files available.
+
+</div>
+
+
+<!-- ================================================= -->
+<!-- SHARE -->
+<!-- ================================================= -->
+
+<hr>
+
+<h2>
+    Share File
+</h2>
+
+<input
+    type="text"
+    id="shareFilename"
+    placeholder="Stored filename"
+>
+
+<input
+    type="text"
+    id="shareUsername"
+    placeholder="Username"
+>
+
+<select id="shareRole">
+
+<option value="viewer">
+    Viewer - Download only
+</option>
+
+<option value="editor">
+    Editor - Modify access
+</option>
+
+</select>
+
+<button onclick="shareFile()">
+    Share File
+</button>
+
+<p id="shareMessage"></p>
+
+
+<!-- ================================================= -->
+<!-- MODIFY -->
+<!-- ================================================= -->
+
+<hr>
+
+<h2>
+    Modify File
+</h2>
+
+<input
+    type="text"
+    id="modifyFilename"
+    placeholder="Stored filename"
+>
+
+<input
+    type="file"
+    id="modifyFileInput"
+>
+
+<button onclick="modifyFile()">
+    Replace / Modify File
+</button>
+
+<p id="modifyMessage"></p>
+
+
+<!-- ================================================= -->
+<!-- STATUS DASHBOARD -->
+<!-- ================================================= -->
+
+<hr>
+
+<h2>
+    Availability / Status Dashboard
+</h2>
+
+<button onclick="loadStatus()">
+    Refresh Status
+</button>
+
+<div
+    id="statusBox"
+    class="status-grid"
+>
+
+    <div class="status-card">
+
+        <div>
+            Server
+        </div>
+
+        <div class="status-value">
+            Loading...
+        </div>
+
+    </div>
+
+</div>
+
+
+<!-- ================================================= -->
+<!-- EVENT LOG -->
+<!-- ================================================= -->
+
+<hr>
+
+<h2>
+    Real-Time Event Log
+</h2>
+
+<div
+    id="eventLog"
+    class="event-box"
+>
+
+    Waiting for events...
+
+</div>
+
+
+</div>
+
+</div>
+
+
+<!-- ================================================= -->
+<!-- SOCKET.IO -->
+<!-- ================================================= -->
+
+<script src="/socket.io/socket.io.js"></script>
+
+
+<script>
+
+// =====================================================
+// GLOBAL
+// =====================================================
+
+let socket = null;
+
+
+// =====================================================
+// REGISTER
+// =====================================================
+
+async function registerUser() {
+
+    const username =
+        document.getElementById(
+            "registerUsername"
+        ).value.trim();
+
+    const password =
+        document.getElementById(
+            "registerPassword"
+        ).value;
+
+    const message =
+        document.getElementById(
+            "registerMessage"
+        );
+
+    if (
+        !username ||
+        !password
+    ) {
+
+        message.textContent =
+            "Enter username and password.";
+
+        message.className =
+            "error";
+
+        return;
+
+    }
+
+    try {
+
+        const response =
+            await fetch(
+                "/register",
+                {
+
+                    method:
+                        "POST",
+
+                    headers: {
+
+                        "Content-Type":
+                            "application/json"
+
+                    },
+
+                    body:
+                        JSON.stringify({
+
+                            username,
+                            password
+
+                        })
+
+                }
+            );
+
+        const result =
+            await response.json();
+
+        message.textContent =
+            result.message;
+
+        message.className =
+            response.ok
+                ? "success"
+                : "error";
+
+    } catch (error) {
+
+        message.textContent =
+            "Server connection failed.";
+
+        message.className =
+            "error";
+
+    }
+
+}
+
+
+// =====================================================
+// LOGIN
+// =====================================================
+
+async function loginUser() {
+
+    const username =
+        document.getElementById(
+            "loginUsername"
+        ).value.trim();
+
+    const password =
+        document.getElementById(
+            "loginPassword"
+        ).value;
+
+    const message =
+        document.getElementById(
+            "loginMessage"
+        );
+
+    if (
+        !username ||
+        !password
+    ) {
+
+        message.textContent =
+            "Enter username and password.";
+
+        message.className =
+            "error";
+
+        return;
+
+    }
+
+    try {
+
+        const response =
+            await fetch(
+                "/login",
+                {
+
+                    method:
+                        "POST",
+
+                    headers: {
+
+                        "Content-Type":
+                            "application/json"
+
+                    },
+
+                    body:
+                        JSON.stringify({
+
+                            username,
+                            password
+
+                        })
+
+                }
+            );
+
+        const result =
+            await response.json();
+
+        if (!response.ok) {
+
+            message.textContent =
+                result.message;
+
+            message.className =
+                "error";
+
+            return;
+
+        }
+
+        localStorage.setItem(
+            "token",
+            result.token
+        );
+
+        localStorage.setItem(
+            "username",
+            result.username
+        );
+
+        message.textContent =
+            "Login successful!";
+
+        message.className =
+            "success";
+
+        showMain();
+
+    } catch (error) {
+
+        message.textContent =
+            "Server connection failed.";
+
+        message.className =
+            "error";
+
+    }
+
+}
+
+
+// =====================================================
+// SHOW MAIN
+// =====================================================
+
+function showMain() {
+
+    const username =
+        localStorage.getItem(
+            "username"
+        );
+
+    document.getElementById(
+        "mainSection"
+    ).style.display =
+        "block";
+
+    document.getElementById(
+        "currentUser"
+    ).textContent =
+        username;
+
+    loadMyFiles();
+
+    loadStatus();
+
+    connectSocket();
+
+}
+
+
+// =====================================================
+// LOGOUT
+// =====================================================
+
+function logout() {
+
+    localStorage.removeItem(
+        "token"
+    );
+
+    localStorage.removeItem(
+        "username"
+    );
+
+    if (socket) {
+
+        socket.disconnect();
+
+        socket = null;
+
+    }
+
+    document.getElementById(
+        "mainSection"
+    ).style.display =
+        "none";
+
+}
+
+
+// =====================================================
+// SOCKET.IO EVENT-DRIVEN
+// =====================================================
+
+function connectSocket() {
+
+    if (socket) {
+        return;
+    }
+
+    socket =
+        io();
+
+    socket.on(
+        "connect",
+        () => {
+
+            addEvent(
+                "Connected to event-driven server"
+            );
+
+        }
+    );
+
+
+    socket.on(
+        "systemEvent",
+        (data) => {
+
+            addEvent(
+                data.message
+            );
+
+            loadStatus();
+
+            loadMyFiles();
+
+        }
+    );
+
+
+    socket.on(
+        "disconnect",
+        () => {
+
+            addEvent(
+                "Server connection lost"
+            );
+
+        }
+    );
+
+}
+
+
+// =====================================================
+// EVENT LOG
+// =====================================================
+
+function addEvent(message) {
+
+    const log =
+        document.getElementById(
+            "eventLog"
+        );
+
+    const div =
+        document.createElement(
+            "div"
+        );
+
+    div.className =
+        "event";
+
+    div.textContent =
+        new Date().toLocaleTimeString()
+        +
+        " - "
+        +
+        message;
+
+    if (
+        log.textContent.trim() ===
+        "Waiting for events..."
+    ) {
+
+        log.innerHTML = "";
+
+    }
+
+    log.prepend(
+        div
+    );
+
+}
+
+
+// =====================================================
+// LARGE FILE UPLOAD
+// =====================================================
+
+async function uploadLargeFile() {
+
+    const token =
+        localStorage.getItem(
+            "token"
+        );
+
+    if (!token) {
+
+        alert(
+            "Please login first."
+        );
+
+        return;
+
+    }
+
+    const input =
+        document.getElementById(
+            "fileInput"
+        );
+
+    const file =
+        input.files[0];
+
+    if (!file) {
+
+        alert(
+            "Please select a file."
+        );
+
+        return;
+
+    }
+
+    const chunkSize =
+        5 *
+        1024 *
+        1024;
+
+    const totalChunks =
+        Math.ceil(
+            file.size /
+            chunkSize
+        );
+
+    const progress =
+        document.getElementById(
+            "progressBar"
+        );
+
+    const status =
+        document.getElementById(
+            "uploadStatus"
+        );
+
+
+    const startTime =
+        performance.now();
+
+
+    let uploadedChunks = [];
+
+
+    try {
+
+        const response =
+            await fetch(
+                `/upload-status?fileName=${
+                    encodeURIComponent(
+                        file.name
+                    )
+                }`,
+                {
+
+                    headers: {
+
+                        Authorization:
+                            `Bearer ${token}`
+
+                    }
+
+                }
+            );
+
+        if (response.ok) {
+
+            const data =
+                await response.json();
+
+            uploadedChunks =
+                data.uploadedChunks || [];
+
+        }
+
+    } catch (error) {
+
+        console.log(error);
+
+    }
+
+
+    for (
+        let i = 0;
+        i < totalChunks;
+        i++
+    ) {
+
+        if (
+            uploadedChunks.includes(i)
+        ) {
+
+            progress.value =
+                (
+                    (i + 1) /
+                    totalChunks
+                ) *
+                100;
+
+            continue;
+
+        }
+
+
+        const start =
+            i * chunkSize;
+
+        const end =
+            Math.min(
+                start + chunkSize,
+                file.size
+            );
+
+        const chunk =
+            file.slice(
+                start,
+                end
+            );
+
+
+        status.textContent =
+            `Uploading chunk ${
+                i + 1
+            }/${totalChunks}`;
+
+
+        try {
+
+            const response =
+                await fetch(
+                    "/upload-chunk",
+                    {
+
+                        method:
+                            "POST",
+
+                        headers: {
+
+                            "Content-Type":
+                                "application/octet-stream",
+
+                            Authorization:
+                                `Bearer ${token}`,
+
+                            "X-File-Name":
+                                file.name,
+
+                            "X-Chunk-Number":
+                                i,
+
+                            "X-Total-Chunks":
+                                totalChunks
+
+                        },
+
+                        body:
+                            chunk
+
+                    }
+                );
+
+
+            if (!response.ok) {
+
+                status.textContent =
+                    "Upload failed.";
+
+                return;
+
+            }
+
+
+            progress.value =
+                (
+                    (i + 1) /
+                    totalChunks
+                ) *
+                100;
+
+
+            const percentage =
+                Math.round(
+                    progress.value
+                );
+
+            status.textContent =
+                `Uploading... ${percentage}%`;
+
+
+        } catch (error) {
+
+            status.textContent =
+                "Upload interrupted. Resume later.";
+
+            return;
+
+        }
+
+    }
+
+
+    const endTime =
+        performance.now();
+
+
+    const seconds =
+        (
+            endTime -
+            startTime
+        ) / 1000;
+
+
+    const speed =
+        (
+            file.size /
+            1024 /
+            1024 /
+            seconds
+        ).toFixed(2);
+
+
+    progress.value =
+        100;
+
+
+    status.textContent =
+        `Upload completed in ${
+            seconds.toFixed(2)
+        } seconds | Speed: ${
+            speed
+        } MB/s`;
+
+
+    loadMyFiles();
+
+    loadStatus();
+
+}
+
+
+// =====================================================
+// LOAD FILES
+// =====================================================
+
+async function loadMyFiles() {
+
+    const token =
+        localStorage.getItem(
+            "token"
+        );
+
+    if (!token) {
+        return;
+    }
+
+    const username =
+        localStorage.getItem(
+            "username"
+        );
+
+    const container =
+        document.getElementById(
+            "myFiles"
+        );
+
+
+    try {
+
+        const response =
+            await fetch(
+                "/my-files",
+                {
+
+                    headers: {
+
+                        Authorization:
+                            `Bearer ${token}`
+
+                    }
+
+                }
+            );
+
+
+        if (!response.ok) {
+
+            container.innerHTML =
+                "Unable to load files.";
+
+            return;
+
+        }
+
+
+        const files =
+            await response.json();
+
+
+        if (
+            files.length === 0
+        ) {
+
+            container.innerHTML =
+                "No files available.";
+
+            return;
+
+        }
+
+
+        container.innerHTML =
+            "";
+
+
+        files.forEach(
+            file => {
+
+                let role =
+                    "No Access";
+
+
+                if (
+                    file.owner ===
+                    username
+                ) {
+
+                    role =
+                        "Owner";
+
+                } else if (
+                    file.permissions &&
+                    file.permissions[
+                        username
+                    ]
+                ) {
+
+                    role =
+                        file.permissions[
+                            username
+                        ];
+
+                }
+
+
+                let modifyButton =
+                    "";
+
+
+                if (
+                    role === "Owner" ||
+                    role === "editor"
+                ) {
+
+                    modifyButton = `
+
+                        <button
+                            onclick="
+                                selectModifyFile(
+                                    '${escapeHtml(
+                                        file.filename
+                                    )}'
+                                )
+                            "
+                        >
+                            Modify
+                        </button>
+
+                    `;
+
+                }
+
+
+                const div =
+                    document.createElement(
+                        "div"
+                    );
+
+
+                div.className =
+                    "file-item";
+
+
+                div.innerHTML = `
+
+                    <div class="file-name">
+
+                        ${escapeHtml(
+                            file.originalName
+                        )}
+
+                    </div>
+
+                    <div class="small">
+
+                        Stored name:
+                        ${escapeHtml(
+                            file.filename
+                        )}
+
+                    </div>
+
+                    <div class="small">
+
+                        Owner:
+                        ${escapeHtml(
+                            file.owner
+                        )}
+
+                    </div>
+
+                    <div class="small">
+
+                        Size:
+                        ${formatBytes(
+                            file.size
+                        )}
+
+                    </div>
+
+                    <div class="small">
+
+                        Role:
+                        <b>${role}</b>
+
+                    </div>
+
+                    <br>
+
+                    <button
+                        onclick="
+                            downloadFile(
+                                '${escapeHtml(
+                                    file.filename
+                                )}'
+                            )
+                        "
+                    >
+                        Download
+                    </button>
+
+                    ${modifyButton}
+
+                `;
+
+
+                container.appendChild(
+                    div
+                );
+
+            }
+        );
+
+
+    } catch (error) {
+
+        container.innerHTML =
+            "Server connection failed.";
+
+    }
+
+}
+
+
+// =====================================================
+// SHARE FILE
+// =====================================================
+
+async function shareFile() {
+
+    const token =
+        localStorage.getItem(
+            "token"
+        );
+
+    const filename =
+        document.getElementById(
+            "shareFilename"
+        ).value.trim();
+
+    const username =
+        document.getElementById(
+            "shareUsername"
+        ).value.trim();
+
+    const role =
+        document.getElementById(
+            "shareRole"
+        ).value;
+
+    const message =
+        document.getElementById(
+            "shareMessage"
+        );
+
+
+    try {
+
+        const response =
+            await fetch(
+                "/share-file",
+                {
+
+                    method:
+                        "POST",
+
+                    headers: {
+
+                        "Content-Type":
+                            "application/json",
+
+                        Authorization:
+                            `Bearer ${token}`
+
+                    },
+
+                    body:
+                        JSON.stringify({
+
+                            filename,
+                            username,
+                            role
+
+                        })
+
+                }
+            );
+
+
+        const result =
+            await response.json();
+
+
+        message.textContent =
+            result.message;
+
+
+        message.className =
+            response.ok
+                ? "success"
+                : "error";
+
+
+        loadMyFiles();
+
+        loadStatus();
+
+
+    } catch (error) {
+
+        message.textContent =
+            "Sharing failed.";
+
+        message.className =
+            "error";
+
+    }
+
+}
+
+
+// =====================================================
+// SELECT MODIFY FILE
+// =====================================================
+
+function selectModifyFile(
+    filename
+) {
+
+    document.getElementById(
+        "modifyFilename"
+    ).value =
+        filename;
+
+    document.getElementById(
+        "modifyFileInput"
+    ).focus();
+
+}
+
+
+// =====================================================
+// MODIFY FILE
+// =====================================================
+
+async function modifyFile() {
+
+    const token =
+        localStorage.getItem(
+            "token"
+        );
+
+    const filename =
+        document.getElementById(
+            "modifyFilename"
+        ).value.trim();
+
+    const input =
+        document.getElementById(
+            "modifyFileInput"
+        );
+
+    const file =
+        input.files[0];
+
+    const message =
+        document.getElementById(
+            "modifyMessage"
+        );
+
+
+    if (!filename) {
+
+        message.textContent =
+            "Enter stored filename.";
+
+        message.className =
+            "error";
+
+        return;
+
+    }
+
+
+    if (!file) {
+
+        message.textContent =
+            "Select replacement file.";
+
+        message.className =
+            "error";
+
+        return;
+
+    }
+
+
+    const formData =
+        new FormData();
+
+    formData.append(
+        "file",
+        file
+    );
+
+
+    try {
+
+        const response =
+            await fetch(
+                `/modify-file/${
+                    encodeURIComponent(
+                        filename
+                    )
+                }`,
+                {
+
+                    method:
+                        "PUT",
+
+                    headers: {
+
+                        Authorization:
+                            `Bearer ${token}`
+
+                    },
+
+                    body:
+                        formData
+
+                }
+            );
+
+
+        const result =
+            await response.json();
+
+
+        message.textContent =
+            result.message;
+
+
+        message.className =
+            response.ok
+                ? "success"
+                : "error";
+
+
+        loadMyFiles();
+
+        loadStatus();
+
+
+    } catch (error) {
+
+        message.textContent =
+            "Modification failed.";
+
+        message.className =
+            "error";
+
+    }
+
+}
+
+
+// =====================================================
+// DOWNLOAD
+// =====================================================
+
+async function downloadFile(
+    filename
+) {
+
+    const token =
+        localStorage.getItem(
+            "token"
+        );
+
+
+    const startTime =
+        performance.now();
+
+
+    try {
+
+        const response =
+            await fetch(
+                `/download/${
+                    encodeURIComponent(
+                        filename
+                    )
+                }`,
+                {
+
+                    headers: {
+
+                        Authorization:
+                            `Bearer ${token}`
+
+                    }
+
+                }
+            );
+
+
+        if (!response.ok) {
+
+            const result =
+                await response.json();
+
+            alert(
+                result.message
+            );
+
+            return;
+
+        }
+
+
+        const blob =
+            await response.blob();
+
+
+        const endTime =
+            performance.now();
+
+
+        const seconds =
+            (
+                endTime -
+                startTime
+            ) / 1000;
+
+
+        const speed =
+            (
+                blob.size /
+                1024 /
+                1024 /
+                seconds
+            ).toFixed(2);
+
+
+        const url =
+            URL.createObjectURL(
+                blob
+            );
+
+
+        const link =
+            document.createElement(
+                "a"
+            );
+
+
+        link.href =
+            url;
+
+        link.download =
+            filename;
+
+
+        document.body.appendChild(
+            link
+        );
+
+
+        link.click();
+
+        link.remove();
+
+
+        URL.revokeObjectURL(
+            url
+        );
+
+
+        addEvent(
+            `Download completed | ${speed} MB/s`
+        );
+
+
+        loadStatus();
+
+
+    } catch (error) {
+
+        addEvent(
+            "Download failed"
+        );
+
+    }
+
+}
+
+
+// =====================================================
+// STATUS DASHBOARD
+// =====================================================
+
+async function loadStatus() {
+
+    const token =
+        localStorage.getItem(
+            "token"
+        );
+
+
+    if (!token) {
+        return;
+    }
+
+
+    const box =
+        document.getElementById(
+            "statusBox"
+        );
+
+
+    try {
+
+        const response =
+            await fetch(
+                "/status",
+                {
+
+                    headers: {
+
+                        Authorization:
+                            `Bearer ${token}`
+
+                    }
+
+                }
+            );
+
+
+        if (!response.ok) {
+
+            throw new Error(
+                "Server offline"
+            );
+
+        }
+
+
+        const data =
+            await response.json();
+
+
+        box.innerHTML = `
+
+            <div class="status-card">
+
+                <div>Server</div>
+
+                <div class="status-value online">
+                    ${data.server}
+                </div>
+
+            </div>
+
+
+            <div class="status-card">
+
+                <div>Architecture</div>
+
+                <div class="status-value">
+                    Event-Driven
+                </div>
+
+            </div>
+
+
+            <div class="status-card">
+
+                <div>Load Balancing</div>
+
+                <div class="status-value">
+                    Cluster
+                </div>
+
+            </div>
+
+
+            <div class="status-card">
+
+                <div>Worker</div>
+
+                <div class="status-value">
+                    ${data.workerId}
+                </div>
+
+            </div>
+
+
+            <div class="status-card">
+
+                <div>Active Connections</div>
+
+                <div class="status-value">
+                    ${data.activeConnections}
+                </div>
+
+            </div>
+
+
+            <div class="status-card">
+
+                <div>Total Files</div>
+
+                <div class="status-value">
+                    ${data.totalFiles}
+                </div>
+
+            </div>
+
+
+            <div class="status-card">
+
+                <div>Total Storage</div>
+
+                <div class="status-value">
+                    ${formatBytes(
+                        data.totalStorageBytes
+                    )}
+                </div>
+
+            </div>
+
+
+            <div class="status-card">
+
+                <div>Uploads</div>
+
+                <div class="status-value">
+                    ${data.totalUploads}
+                </div>
+
+            </div>
+
+
+            <div class="status-card">
+
+                <div>Downloads</div>
+
+                <div class="status-value">
+                    ${data.totalDownloads}
+                </div>
+
+            </div>
+
+
+            <div class="status-card">
+
+                <div>Shares</div>
+
+                <div class="status-value">
+                    ${data.totalShares}
+                </div>
+
+            </div>
+
+
+            <div class="status-card">
+
+                <div>Modifications</div>
+
+                <div class="status-value">
+                    ${data.totalModifications}
+                </div>
+
+            </div>
+
+
+            <div class="status-card">
+
+                <div>Upload Speed</div>
+
+                <div class="status-value">
+                    ${data.uploadSpeedMBps}
+                    MB/s
+                </div>
+
+            </div>
+
+
+            <div class="status-card">
+
+                <div>Uptime</div>
+
+                <div class="status-value">
+                    ${data.uptimeSeconds}s
+                </div>
+
+            </div>
+
+        `;
+
+
+    } catch (error) {
+
+        box.innerHTML = `
+
+            <div class="status-card">
+
+                <div>Server</div>
+
+                <div class="status-value error">
+                    OFFLINE
+                </div>
+
+            </div>
+
+        `;
+
+    }
+
+}
+
+
+// =====================================================
+// FORMAT BYTES
+// =====================================================
+
+function formatBytes(
+    bytes
+) {
+
+    if (
+        !bytes ||
+        bytes <= 0
+    ) {
+
+        return "0 Bytes";
+
+    }
+
+
+    const units = [
+        "Bytes",
+        "KB",
+        "MB",
+        "GB",
+        "TB"
+    ];
+
+
+    const i =
+        Math.floor(
+            Math.log(bytes) /
+            Math.log(1024)
+        );
+
+
+    return (
+        (
+            bytes /
+            Math.pow(
+                1024,
+                i
+            )
+        ).toFixed(2)
+        +
+        " "
+        +
+        units[i]
+    );
+
+}
+
+
+// =====================================================
+// ESCAPE HTML
+// =====================================================
+
+function escapeHtml(
+    text
+) {
+
+    const div =
+        document.createElement(
+            "div"
+        );
+
+    div.textContent =
+        text;
+
+    return div.innerHTML;
+
+}
+
+
+// =====================================================
+// AUTO LOGIN
+// =====================================================
+
+window.addEventListener(
+    "load",
+    () => {
+
+        const token =
+            localStorage.getItem(
+                "token"
+            );
+
+        const username =
+            localStorage.getItem(
+                "username"
+            );
+
+
+        if (
+            token &&
+            username
+        ) {
+
+            showMain();
+
+        }
+
+    }
+);
+
+
+// =====================================================
+// AUTO STATUS REFRESH
+// =====================================================
+
+setInterval(
+    () => {
+
+        if (
+            localStorage.getItem(
+                "token"
+            )
+        ) {
+
+            loadStatus();
+
+        }
+
+    },
+    5000
+);
+
+</script>
+
+</body>
+
+</html>
